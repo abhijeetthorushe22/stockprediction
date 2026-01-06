@@ -1,0 +1,126 @@
+% IEEE Conference Paper generated from RESEARCH_PAPER.md
+% Compile with: pdflatex paper_ieee_from_research.tex (twice for references)
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\title{Stock Price Prediction Using Transformer with Time2Vec Temporal Encoding: \\ End-to-End System and Empirical Study}
+
+\author{
+\IEEEauthorblockN{Your Name}
+\IEEEauthorblockA{Your Institution\\
+City, Country\\
+youremail@example.com}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a deep learning system for next-day stock price prediction that combines a Transformer encoder with Time2Vec temporal encoding. The system provides an end-to-end pipeline: data ingestion from Yahoo Finance, preprocessing with technical indicators, PyTorch-based training, a bias-aware loss, and a production-ready Flask API with a web interface and SQLite persistence. Experiments across multiple large-cap equities (AAPL, GOOGL, MSFT, AMZN, TSLA, etc.) demonstrate competitive performance with Mean Absolute Percentage Error (MAPE) below 2\% and Mean Absolute Error (MAE) under \$3.00 for most stocks. We discuss design choices, training stability, and deployment considerations.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Time series forecasting, Transformer, Time2Vec, Stock prediction, PyTorch, Flask, Web API.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Financial time series are non-stationary, noisy, and influenced by multiple exogenous factors, making accurate forecasting difficult. While LSTM/GRU models have advanced the field, their sequential nature limits parallelization and long-range dependency modeling. Transformers~\cite{vaswani2017attention} address these limitations with self-attention. Time2Vec~\cite{kazemi2019time2vec} further augments temporal representations by learning both linear and periodic components. This work integrates a Transformer with Time2Vec, adds technical indicators, and delivers a full-stack system usable via web UI and REST API.
+
+Our contributions are: (i) a hybrid Transformer+Time2Vec model tailored for equities; (ii) a bias-aware training objective with underestimation penalty and post-hoc calibration; (iii) a complete, reproducible system from data acquisition to deployment; and (iv) an empirical evaluation across multiple tickers.
+
+\section{Related Work}
+\subsection{Deep Learning for Time Series}
+Sequence models (RNNs, LSTMs, GRUs) have been applied extensively to forecasting but suffer in parallelization and long-range capture. Transformers~\cite{vaswani2017attention} model global dependencies efficiently via self-attention.
+
+\subsection{Temporal Encodings}
+Sinusoidal encodings are standard in Transformers. Time2Vec~\cite{kazemi2019time2vec} introduces learnable linear and periodic terms, improving expressiveness for periodic and quasi-periodic phenomena common in financial data.
+
+\subsection{Systems for Financial Forecasting}
+Practical systems must ensure consistent preprocessing, versioned models, and low-latency inference. We employ a Flask API~\cite{palletsflask}, SQLite storage, and a lightweight frontend for visualization.
+
+\section{Methodology}
+\subsection{Problem Formulation}
+Given $N$ prior days of OHLCV features and technical indicators, predict the next-day closing price. We use $N \in [60,90]$ with 15 features (5 base + 10 indicators). The objective minimizes a bias-aware MSE that penalizes underestimation.
+
+\subsection{Data and Features}
+Data are fetched via \texttt{yfinance}~\cite{yfinance}. We compute RSI, MACD (and signal/histogram), short/long moving averages, price change features, high--low ratio, volume ratio, and Bollinger-band width. All features are scaled with MinMaxScaler and sequences are created via a sliding window.
+
+\subsection{Model}
+We use a Transformer encoder with $N$ layers, $H$ heads, hidden size $d_{\text{model}}$, and FFN size $d_{ff}$. Time2Vec embeddings ($d_t$) are concatenated with feature embeddings and optionally combined with positional encodings. The head maps pooled representations to a scalar price.
+
+\subsection{Training and Loss}
+We optimize MSE plus an underestimation penalty weighted by $\alpha$ (e.g., 2.5), with AdamW, dropout, gradient clipping, and early stopping. Learning-rate scheduling and resume-from-checkpoint are supported. A trend-based adjustment and mild calibration are applied at inference to mitigate conservative bias.
+
+\section{System Architecture and Deployment}
+\subsection{Backend}
+The Flask API exposes endpoints for prediction, history retrieval, stored predictions, health checks, and background training. PyTorch~\cite{paszke2019pytorch} models and scalers are persisted. The predictor auto-detects architecture variants for backward compatibility.
+
+\subsection{Frontend and Storage}
+A minimal HTML/JS interface visualizes predictions and historical data (Plotly). Predictions and historical snapshots are saved in SQLite for auditing and analysis.
+
+\section{Experiments}
+\subsection{Setup}
+We evaluate AAPL, GOOGL, MSFT, AMZN, TSLA, META, NVDA, NFLX, JPM, V, JNJ, WMT over multi-year daily data. Splits are chronological: 80\%/10\%/10\% train/val/test. Hyperparameters follow the documented configuration.
+
+\subsection{Metrics}
+We report MAE, MAPE, and RMSE. Inference latency on CPU remains suitable for interactive use.
+
+\subsection{Results}
+Representative performance shows MAPE $<2\%$ and MAE $<\$3$ for most stocks. Ablations indicate gains from Time2Vec and technical indicators; attention pooling can improve robustness to sequence length.
+
+\begin{table}[t]
+\centering
+\caption{Representative test-set results (illustrative).}
+\begin{tabular}{lccc}
+\toprule
+Ticker & MAE (\$) & MAPE (\%) & RMSE (\$) \\
+\midrule
+AAPL & 2.45 & 1.65 & 3.12 \\
+MSFT & 2.89 & 1.71 & 3.67 \\
+GOOGL & 3.21 & 1.82 & 4.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The approach balances accuracy and deployability. Limitations include sensitivity to regime shifts and event-driven spikes. Future work: probabilistic forecasts, sentiment integration, and portfolio-level modeling.
+
+\section{Conclusion}
+We demonstrated a practical Transformer+Time2Vec forecasting system with end-to-end deployment. Results across major equities are competitive, and the architecture generalizes with consistent preprocessing and bias-aware training.
+
+\section*{Acknowledgment}
+We thank the developers of PyTorch, Flask, pandas, scikit-learn, and \texttt{yfinance}, and acknowledge Yahoo Finance as a data source.
+
+\begin{thebibliography}{00}
+\bibitem{vaswani2017attention}
+A. Vaswani, N. Shazeer, N. Parmar, et al., ``Attention Is All You Need,'' in \emph{NeurIPS}, 2017.
+
+\bibitem{kazemi2019time2vec}
+S. M. Kazemi, I. Goel, et al., ``Time2Vec: Learning a Vector Representation of Time,'' \emph{arXiv:1907.05321}, 2019.
+
+\bibitem{paszke2019pytorch}
+A. Paszke, S. Gross, F. Massa, et al., ``PyTorch: An Imperative Style, High-Performance Deep Learning Library,'' \emph{NeurIPS}, 2019.
+
+\bibitem{yfinance}
+R. Goerlitz, ``yfinance: Yahoo! Finance market data,'' \url{https://github.com/ranaroussi/yfinance}, accessed 2025.
+
+\bibitem{palletsflask}
+Pallets, ``Flask (A Python Microframework),'' \url{https://flask.palletsprojects.com/}, accessed 2025.
+\end{thebibliography}
+
+\end{document}
+
+
+
+

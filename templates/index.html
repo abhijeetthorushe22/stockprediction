@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Price Prediction - Transformer & Time2Vec</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>📈 Stock Price Prediction</h1>
+        <p>Using Transformer Architecture & Time2Vec Encoding</p>
+      </header>
+
+      <div class="main-content">
+        <div class="input-section">
+          <div class="input-group">
+            <div class="input-row">
+              <div style="flex: 1; min-width: 250px">
+                <label for="ticker-select">Select Stock:</label>
+                <select id="ticker-select" class="ticker-select">
+                  <option value="">Loading stocks...</option>
+                </select>
+              </div>
+              <div style="flex: 1; min-width: 200px">
+                <label for="ticker-input" class="or-label"
+                  >or enter custom ticker:</label
+                >
+                <input
+                  type="text"
+                  id="ticker-input"
+                  placeholder="e.g., AAPL, GOOGL, MSFT"
+                  value=""
+                />
+              </div>
+            </div>
+            <div class="button-group">
+              <button id="predict-btn" class="btn-primary">
+                Predict Price
+              </button>
+              <button id="load-history-btn" class="btn-secondary">
+                Load History
+              </button>
+              <button id="train-btn" class="btn-train">Train Model</button>
+            </div>
+          </div>
+          <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+          </div>
+        </div>
+
+        <div id="prediction-result" class="prediction-result hidden">
+          <h2>Prediction Result</h2>
+          <div class="result-card">
+            <div class="result-item">
+              <span class="label">Ticker:</span>
+              <span class="value" id="result-ticker">-</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Current Price:</span>
+              <span class="value" id="result-current">-$</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Predicted Price:</span>
+              <span class="value highlight" id="result-predicted">-$</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Price Change:</span>
+              <span class="value" id="result-change">-$</span>
+              <span class="percent" id="result-change-percent">(-%)</span>
+            </div>
+            <div class="result-item">
+              <span class="label">Prediction Date:</span>
+              <span class="value" id="result-date">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="chart-container" class="chart-container">
+          <h2>Stock Price Chart</h2>
+          <div id="stock-chart"></div>
+        </div>
+
+        <div id="error-message" class="error-message hidden"></div>
+      </div>
+
+      <footer>
+        <p>Powered by Transformer Architecture & Time2Vec Encoding</p>
+      </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
