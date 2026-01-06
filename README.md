@@ -288,10 +288,6 @@ FLASK_PORT = 5001  # or any other available port
 
 This project is open source and available under the MIT License.
 
-## 👥 Authors
-
-- Jae Yoo Lee
-- Seong Joon Yoo
 
 ## 🙏 Acknowledgments
 
